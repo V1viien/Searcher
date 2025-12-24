@@ -1,33 +1,3 @@
-// --- Configuration ---
-const API_PROVIDERS = {
-    deepseek: {
-        apiKey: 'YOUR_DEEPSEEK_API_KEY',
-        apiUrl: 'https://api.deepseek.com/chat/completions',
-        model: 'deepseek-chat'
-    },
-    chatgpt: {
-        apiKey: 'YOUR_CHATGPT_API_KEY',
-        apiUrl: 'https://api.openai.com/v1/chat/completions',
-        model: 'gpt-3.5-turbo'
-    }
-};
-
-const SYSTEM_PROMPT = `You are a search engine assistant. Based on the user's query, generate a list of 3 relevant webpages. Your response must be a valid JSON array of objects, where each object has the following properties: 'title' (string), 'url' (string), and 'summary' (string). Do not include any text outside of the JSON array.
-
-Example response:
-[
-  {
-    "title": "Example Website 1",
-    "url": "https://example.com/1",
-    "summary": "This is a summary for the first example website."
-  },
-  {
-    "title": "Example Website 2",
-    "url": "https://example.com/2",
-    "summary": "This is a summary for the second example website."
-  }
-]`;
-
 // --- UI Functions ---
 function displayResults(results) {
     const resultsContainer = document.getElementById('results-container');
@@ -72,30 +42,29 @@ function displayError(message) {
     resultsContainer.innerHTML = `<div class="warning">${message}</div>`;
 }
 
-// --- API Functions ---
-async function fetchAndParseAPI(url, apiKey, model, query) {
+// --- Event Listeners and Initialization ---
+document.getElementById('search-form').addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const provider = document.getElementById('api-provider').value;
+    const query = document.getElementById('search-input').value;
+    const resultsContainer = document.getElementById('results-container');
+
+    resultsContainer.innerHTML = '<p>Searching...</p>';
+
     try {
-        const response = await fetch(url, {
+        const response = await fetch('/api/search', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${apiKey}`
+                'Content-Type': 'application/json'
             },
-            body: JSON.stringify({
-                model: model,
-                messages: [
-                    { "role": "system", "content": SYSTEM_PROMPT },
-                    { "role": "user", "content": query }
-                ],
-                response_format: { type: "json_object" }
-            })
+            body: JSON.stringify({ provider, query })
         });
 
         if (!response.ok) {
-            console.error(`API Error: ${response.status} ${response.statusText}`);
             const errorData = await response.json();
-            displayError(`API request failed: ${errorData.error?.message || response.statusText}`);
-            return null;
+            displayError(`Error: ${errorData.error || response.statusText}`);
+            return;
         }
 
         const data = await response.json();
@@ -104,42 +73,18 @@ async function fetchAndParseAPI(url, apiKey, model, query) {
         if (content) {
             const parsedContent = JSON.parse(content);
             const key = Object.keys(parsedContent).find(k => Array.isArray(parsedContent[k]));
-            if (key) return parsedContent[key];
-            if (Array.isArray(parsedContent)) return parsedContent;
+            if (key) {
+                displayResults(parsedContent[key]);
+            } else if (Array.isArray(parsedContent)) {
+                displayResults(parsedContent);
+            } else {
+                displayResults([]);
+            }
+        } else {
+            displayResults([]);
         }
-        return [];
     } catch (error) {
-        console.error('Error fetching or parsing API response:', error);
-        displayError('Failed to fetch or parse API response. See console for details.');
-        return null;
-    }
-}
-
-// --- Event Listeners and Initialization ---
-document.addEventListener('DOMContentLoaded', () => {
-    const warningDiv = document.getElementById('security-warning');
-    warningDiv.textContent = 'Warning: This is a demo. Do not enter real API keys here in a production environment. API keys should be handled on a backend server.';
-});
-
-document.getElementById('search-form').addEventListener('submit', async function(event) {
-    event.preventDefault();
-
-    const providerId = document.getElementById('api-provider').value;
-    const query = document.getElementById('search-input').value;
-    const resultsContainer = document.getElementById('results-container');
-
-    const provider = API_PROVIDERS[providerId];
-
-    if (provider.apiKey.startsWith('YOUR_')) {
-        displayError(`Please replace the placeholder API key for ${providerId} in script.js before searching.`);
-        return;
-    }
-
-    resultsContainer.innerHTML = '<p>Searching...</p>';
-
-    const results = await fetchAndParseAPI(provider.apiUrl, provider.apiKey, provider.model, query);
-
-    if (results) {
-        displayResults(results);
+        console.error('Error fetching search results:', error);
+        displayError('An error occurred while fetching results. Please see the console for details.');
     }
 });

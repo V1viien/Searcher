@@ -1,8 +1,16 @@
 body {
     font-family: sans-serif;
-    background-color: #f0f2f5;
-    color: #333;
+    color: #fff;
     margin: 0;
+    background: linear-gradient(-45deg, #1b2735, #090a0f, #2c3e50, #090a0f);
+    background-size: 400% 400%;
+    animation: animated-gradient 20s ease infinite;
+}
+
+@keyframes animated-gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
 .page-container {
@@ -13,8 +21,9 @@ body {
 .search-sidebar {
     width: 300px;
     padding: 20px;
-    background-color: #fff;
-    border-right: 1px solid #ccc;
+    background: rgba(20, 20, 20, 0.3);
+    backdrop-filter: blur(10px);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .results-main {
@@ -28,27 +37,41 @@ body {
     flex-direction: column;
 }
 
-#search-input {
+#search-input, #api-provider {
     padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
     margin-bottom: 10px;
+    background: rgba(0, 0, 0, 0.2);
+    color: #fff;
+    font-size: 1rem;
 }
+
+#api-provider option {
+    background: #1b2735;
+}
+
 
 button {
     padding: 10px 20px;
-    border: none;
-    background-color: #007bff;
+    border: 1px solid transparent;
+    background-color: rgba(0, 123, 255, 0.4);
     color: white;
-    border-radius: 5px;
+    border-radius: 8px;
     cursor: pointer;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+button:hover {
+    background-color: rgba(0, 123, 255, 0.7);
+    border-color: rgba(255, 255, 255, 0.4);
 }
 
 .result-item {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(20, 20, 20, 0.3);
     backdrop-filter: blur(10px);
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     padding: 20px;
     margin-bottom: 20px;
 }
@@ -57,10 +80,11 @@ button {
     margin-top: 0;
 }
 
-.warning {
-    background-color: #ffebee;
-    color: #c62828;
-    padding: 10px;
-    border-radius: 5px;
-    margin-top: 15px;
+.result-item a {
+    color: #58a6ff;
+    text-decoration: none;
+}
+
+.result-item a:hover {
+    text-decoration: underline;
 }
