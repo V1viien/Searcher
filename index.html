@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Searcher</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="search-sidebar">
+            <header>
+                <h1>Searcher</h1>
+                <form id="search-form">
+                    <label for="api-provider">API Provider:</label>
+                    <select id="api-provider">
+                        <option value="deepseek">DeepSeek</option>
+                        <option value="chatgpt">ChatGPT</option>
+                    </select>
+                    <input type="text" id="search-input" placeholder="Enter your prompt..." required>
+                    <button type="submit">Search</button>
+                </form>
+            </header>
+        </div>
+        <div class="results-main">
+            <main id="results-container"></main>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
